@@ -36,11 +36,19 @@ export const VIDEO_CATEGORIES = [
 
 export const DEFAULT_VIDEOS = [
   {
-    id: 'demo-hls-manantial',
-    title: 'Señal TV de Prueba (Streaming .m3u8)',
+    id: 'demo-cine-dios',
+    title: 'Cine Cristiano en Vivo — Señal de Prueba (.m3u8)',
+    category: 'Película',
+    url: 'https://canal.mediaserver.com.co/live/cinedios.m3u8',
+    description: 'Canal de cine y películas cristianas en español (stream de prueba HLS .m3u8 mientras montan su propio servidor en enero).',
+    created_at: '2026-12-26T00:00:00.000Z',
+  },
+  {
+    id: 'demo-bethel-tv',
+    title: 'TV Cristiana en Vivo — Señal de Respaldo (.m3u8)',
     category: 'TV en Vivo',
-    url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-    description: 'Transmisión de prueba en formato HLS (.m3u8). Lista para enlazar tu servidor de TV o películas desde el Panel de la Dirección.',
+    url: 'https://alfa.betheltv.tv/srt/3_abr/playlist.m3u8',
+    description: 'Señal cristiana en español en directo (formato HLS .m3u8 de demostración).',
     created_at: '2026-12-26T00:00:00.000Z',
   },
 ];
