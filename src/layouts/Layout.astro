@@ -22,8 +22,10 @@ import '../styles/global.css';
     <!-- Meta SEO & Social Sharing -->
     <meta name="description" content={description}>
     <meta name="theme-color" content="#070d1e">
+    <link rel="canonical" href={Astro.url.href}>
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
+    <meta property="og:url" content={Astro.url.href}>
     <meta property="og:type" content="website">
 
     <!-- Google Fonts: Plus Jakarta Sans & Outfit -->

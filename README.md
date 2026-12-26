@@ -84,7 +84,7 @@ RadioTVManantial/
 # Instalar dependencias
 pnpm install
 
-# Iniciar servidor local de desarrollo (http://localhost:4321/radio-tv-manantial)
+# Iniciar servidor local de desarrollo (http://localhost:4321)
 pnpm dev
 
 # Compilar para producción
@@ -99,5 +99,5 @@ pnpm preview
 ## 🌐 Enlaces Oficiales
 
 - **Repositorio:** [github.com/royclar28/radio-tv-manantial](https://github.com/royclar28/radio-tv-manantial)
-- **Sitio Web en Vivo:** [royclar28.github.io/radio-tv-manantial](https://royclar28.github.io/radio-tv-manantial/)
+- **Sitio Web en Vivo:** [www.radiotvmanantial907.com](https://www.radiotvmanantial907.com/)
 - **Streaming de Cabina:** `https://radio.conectarservidor.com:8014/stream`

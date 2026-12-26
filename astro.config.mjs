@@ -3,8 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://royclar28.github.io',
-  base: '/radio-tv-manantial',
+  site: 'https://www.radiotvmanantial907.com',
   vite: {
     plugins: [tailwindcss()]
   }
