@@ -1,4 +1,6 @@
 ---
+import '../styles/global.css';
+
 interface Props {
   title?: string;
   description?: string;
@@ -9,7 +11,10 @@ const {
   description = "Radio TV Manantial 90.7 FM - Ríos de agua viva para salvación. Transmisión de alabanza, palabra y esperanza las 24 horas desde Venezuela para el mundo."
 } = Astro.props;
 
-import '../styles/global.css';
+const rawBase = import.meta.env.BASE_URL || '/';
+const base = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+const logoPath = `${base}/assets/logo_original.png`;
+const ogImageUrl = new URL(logoPath, Astro.site ?? Astro.url).href;
 ---
 
 <!DOCTYPE html>
@@ -19,6 +24,10 @@ import '../styles/global.css';
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{title}</title>
     
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/png" href={logoPath}>
+    <link rel="apple-touch-icon" href={logoPath}>
+
     <!-- Meta SEO & Social Sharing -->
     <meta name="description" content={description}>
     <meta name="theme-color" content="#070d1e">
@@ -26,6 +35,7 @@ import '../styles/global.css';
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
     <meta property="og:url" content={Astro.url.href}>
+    <meta property="og:image" content={ogImageUrl}>
     <meta property="og:type" content="website">
 
     <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
