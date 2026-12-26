@@ -56,7 +56,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </a>
 
         <!-- Menú de Navegación (Desktop) -->
-        <nav class="hidden md:flex items-center gap-5 text-xs font-bold tracking-wide">
+        <nav class="hidden lg:flex items-center gap-5 text-xs font-bold tracking-wide whitespace-nowrap">
             <a href={`${base}/#inicio`} class="text-slate-200 hover:text-amber-400 transition">Inicio</a>
             <a href={`${base}/tv`} class="text-sky-300 hover:text-amber-400 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-tv text-[11px]"></i> TV & Películas
@@ -68,11 +68,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </nav>
 
         <!-- Botón Rápido Reproducir (Header) -->
-        <div class="flex items-center gap-2">
-            <a href={`${base}/tv`} class="md:hidden bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1.5 touch-manipulation">
+        <div class="flex items-center gap-2 shrink-0">
+            <a href={`${base}/tv`} class="lg:hidden bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1.5 touch-manipulation whitespace-nowrap">
                 <i class="fa-solid fa-tv"></i> TV
             </a>
-            <button type="button" onclick="window.togglePlayRadio()" id="headerPlayBtn" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg transition flex items-center gap-2 touch-manipulation cursor-pointer">
+            <button type="button" onclick="window.togglePlayRadio()" id="headerPlayBtn" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg transition flex items-center gap-2 touch-manipulation cursor-pointer whitespace-nowrap">
                 <i id="headerPlayIcon" class="fa-solid fa-play"></i>
                 <span id="headerPlayText">Escuchar en Vivo</span>
             </button>

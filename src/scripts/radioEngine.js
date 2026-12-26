@@ -323,9 +323,10 @@ window.renderPosts = function() {
 
         let adminButtons = '';
         if (window.AppRadioState.isAdmin) {
+            const safePostId = window.escapeHTML(String(post.id));
             adminButtons = `
                 <div class="pt-2 border-t border-white/10 flex justify-end">
-                    <button type="button" onclick="window.deletePost('${post.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold transition cursor-pointer">
+                    <button type="button" onclick="window.deletePost('${safePostId}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold transition cursor-pointer">
                         <i class="fa-solid fa-trash mr-1"></i> Eliminar
                     </button>
                 </div>
@@ -395,7 +396,43 @@ window.sendPrayerWhatsApp = function(e) {
 // ==============================================================================
 // PANEL ADMINISTRATIVO / DIRECTOR
 // ==============================================================================
-window.openAdminModal = function() {
+window.syncAdminUI = function() {
+    const videoShortcut = document.getElementById('adminVideoShortcutBtn');
+    const devBtnText = document.getElementById('devotionalsAdminBtnText');
+    if (videoShortcut) {
+        if (window.AppRadioState.isAdmin) {
+            videoShortcut.classList.remove('hidden');
+        } else {
+            videoShortcut.classList.add('hidden');
+        }
+    }
+    if (devBtnText) {
+        devBtnText.textContent = window.AppRadioState.isAdmin ? 'Publicar Mensaje' : 'Acceso Dirección';
+    }
+};
+
+window.switchAdminTab = function(tabName) {
+    const tabs = ['videos', 'posts', 'marquee'];
+    tabs.forEach((t) => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`admin-tab-btn-${t}`);
+        if (panel) {
+            if (t === tabName) panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+        }
+        if (btn) {
+            if (t === tabName) {
+                btn.className = t === 'videos'
+                    ? 'admin-tab-btn py-2 px-2 rounded-xl bg-sky-600 text-white font-black transition cursor-pointer flex items-center justify-center gap-1.5'
+                    : 'admin-tab-btn py-2 px-2 rounded-xl bg-amber-500 text-slate-950 font-black transition cursor-pointer flex items-center justify-center gap-1.5';
+            } else {
+                btn.className = 'admin-tab-btn py-2 px-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
+            }
+        }
+    });
+};
+
+window.openAdminModal = function(defaultTab = 'videos') {
     const modal = document.getElementById('adminModal');
     if (!modal) return;
     modal.classList.remove('hidden');
@@ -403,10 +440,10 @@ window.openAdminModal = function() {
     const cloudBadge = document.getElementById('cloudStatusBadge');
     if (cloudBadge) {
         if (supabase) {
-            cloudBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Nube Supabase Activa (Esquema 3FN)`;
+            cloudBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Conectado y en línea`;
             cloudBadge.className = "text-[10px] font-bold text-emerald-400 flex items-center gap-1.5";
         } else {
-            cloudBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Modo Local (Sin credenciales en nube)`;
+            cloudBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Modo sin conexión`;
             cloudBadge.className = "text-[10px] font-bold text-amber-300 flex items-center gap-1.5";
         }
     }
@@ -414,6 +451,7 @@ window.openAdminModal = function() {
     if (window.AppRadioState.isAdmin) {
         document.getElementById('adminLoginForm')?.classList.add('hidden');
         document.getElementById('adminControlArea')?.classList.remove('hidden');
+        window.switchAdminTab(defaultTab);
         const marqueeInput = document.getElementById('adminMarqueeInput');
         if (marqueeInput) marqueeInput.value = window.AppRadioState.marqueeText;
     } else {
@@ -446,55 +484,46 @@ window.authenticateAdmin = async function() {
 
     if (errBox) errBox.classList.add('hidden');
 
-    if (!pass) {
-        showAdminLoginError("Ingresa tu contraseña.");
+    if (!email || !pass) {
+        showAdminLoginError("Ingresa tu correo electrónico y contraseña.");
         return;
     }
 
-    if (supabase && email) {
-        if (loginBtn) {
-            loginBtn.disabled = true;
-            loginBtn.textContent = "Verificando...";
-        }
-        try {
-            const { data, error } = await supabase.auth.signInWithPassword({
-                email,
-                password: pass
-            });
-
-            if (error) throw error;
-            window.AppRadioState.isAdmin = true;
-            window.AppRadioState.adminUser = data.user;
-            window.openAdminModal();
-            window.renderPosts();
-            window.renderVideoCatalog();
-            window.showToast(`Bienvenido Director (${data.user.email})`, "success");
-            return;
-        } catch (err) {
-            console.error("Supabase login error:", err);
-            const rawMsg = err?.message || "";
-            const friendlyMsg = /invalid login credentials/i.test(rawMsg)
-                ? "Correo o contraseña incorrectos. Verifica tus credenciales."
-                : (rawMsg || "Credenciales incorrectas en Supabase");
-            showAdminLoginError(friendlyMsg);
-            return;
-        } finally {
-            if (loginBtn) {
-                loginBtn.disabled = false;
-                loginBtn.textContent = "Ingresar al Panel";
-            }
-        }
+    if (!supabase) {
+        showAdminLoginError("El acceso en línea no está disponible en este entorno.");
+        return;
     }
 
-    // Fallback de contingencia (clave master offline)
-    if (pass === 'manantial907' || pass === '1234') {
+    if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Verificando...";
+    }
+    try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password: pass
+        });
+
+        if (error) throw error;
         window.AppRadioState.isAdmin = true;
-        window.openAdminModal();
+        window.AppRadioState.adminUser = data.user;
+        window.syncAdminUI();
+        window.openAdminModal('videos');
         window.renderPosts();
         window.renderVideoCatalog();
-        window.showToast("Acceso de Director concedido (Modo Local)", "success");
-    } else {
-        showAdminLoginError("Contraseña o correo incorrectos.");
+        window.showToast(`Bienvenido Director (${data.user.email})`, "success");
+    } catch (err) {
+        console.error("Auth error:", err);
+        const rawMsg = err?.message || "";
+        const friendlyMsg = /invalid login credentials/i.test(rawMsg)
+            ? "Correo o contraseña incorrectos. Verifica tus credenciales."
+            : "No se pudo iniciar sesión. Intenta nuevamente.";
+        showAdminLoginError(friendlyMsg);
+    } finally {
+        if (loginBtn) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Ingresar al Panel";
+        }
     }
 };
 
@@ -504,10 +533,11 @@ window.logoutAdmin = async function() {
     }
     window.AppRadioState.isAdmin = false;
     window.AppRadioState.adminUser = null;
+    window.syncAdminUI();
     window.closeAdminModal();
     window.renderPosts();
     window.renderVideoCatalog();
-    window.showToast("Sesión de Director cerrada", "info");
+    window.showToast("Sesión cerrada correctamente", "info");
 };
 
 window.saveNewPost = async function() {
@@ -517,7 +547,7 @@ window.saveNewPost = async function() {
     const content = document.getElementById('newPostContent')?.value.trim();
 
     if (!title || !content) {
-        window.showToast("Por favor completa el título y la reflexión.", "warning");
+        window.showToast("Por favor completa el título y el contenido.", "warning");
         return;
     }
 
@@ -531,17 +561,17 @@ window.saveNewPost = async function() {
                 author_id: window.AppRadioState.adminUser?.id || null
             };
 
-            const { data, error } = await supabase
+            const { error } = await supabase
                 .from('posts')
                 .insert([postPayload])
                 .select();
 
             if (error) throw error;
-            window.showToast("¡Mensaje guardado en la base de datos (3FN) con éxito!", "success");
+            window.showToast("¡Mensaje publicado con éxito en la emisora!", "success");
             loadPostsFromSource();
         } catch (err) {
-            console.error("Error guardando post en Supabase:", err);
-            window.showToast("Error en la nube. Guardando copia local...", "error");
+            console.error("Error guardando post:", err);
+            window.showToast("No se pudo guardar en línea. Se guardó una copia local.", "error");
             savePostLocally(title, categoryId, verse, content);
         }
     } else {
@@ -569,7 +599,7 @@ function savePostLocally(title, categoryId, verse, content) {
     window.AppRadioState.posts.unshift(newPost);
     window.saveToLocalStorage();
     window.renderPosts();
-    window.showToast("¡Mensaje publicado con éxito en modo local!", "success");
+    window.showToast("¡Mensaje publicado con éxito!", "success");
 }
 
 window.deletePost = async function(id) {
@@ -583,11 +613,11 @@ window.deletePost = async function(id) {
                 .eq('id', id);
 
             if (error) throw error;
-            window.showToast("Publicación eliminada de la nube", "info");
+            window.showToast("Publicación eliminada", "info");
             loadPostsFromSource();
             return;
         } catch (err) {
-            console.error("Error eliminando post de Supabase:", err);
+            console.error("Error eliminando post:", err);
         }
     }
 
@@ -755,7 +785,7 @@ window.parseVideoSource = function(rawUrl) {
     if (path.toLowerCase().endsWith('.m3u8') || trimmed.toLowerCase().includes('.m3u8')) {
         return {
             type: 'hls',
-            label: 'TV en Vivo (HLS)',
+            label: 'Transmisión en Vivo',
             src: trimmed,
             thumbnail: null
         };
@@ -765,7 +795,7 @@ window.parseVideoSource = function(rawUrl) {
     if (/\.(mp4|webm|ogg|m4v|mov)(\?.*)?$/i.test(path)) {
         return {
             type: 'native',
-            label: 'Video HD Directo',
+            label: 'Video HD',
             src: trimmed,
             thumbnail: null
         };
@@ -774,7 +804,7 @@ window.parseVideoSource = function(rawUrl) {
     // Fallback iframe seguro (Facebook, Twitch, reproductores externos)
     return {
         type: 'iframe',
-        label: 'Video Externo',
+        label: 'Reproductor Web',
         src: trimmed,
         thumbnail: null
     };
@@ -850,9 +880,9 @@ window.renderVideoCatalog = function() {
         grid.innerHTML = `
             <div class="col-span-full bg-celestial-900/70 border border-white/10 rounded-2xl p-8 text-center space-y-2">
                 <i class="fa-solid fa-film text-2xl text-sky-400"></i>
-                <p class="font-bold text-sm text-white">Aún no hay películas o videos en esta categoría</p>
+                <p class="font-bold text-sm text-white">Aún no hay contenido en esta categoría</p>
                 <p class="text-xs text-slate-400">
-                    El Director puede agregar enlaces de películas, prédicas o TV en vivo desde el botón <strong>"Agregar Película / Video"</strong>.
+                    Próximamente estaremos compartiendo más películas, predicaciones y transmisiones edificantes.
                 </p>
             </div>
         `;
@@ -954,6 +984,7 @@ window.playVideoById = function(id, options = {}) {
                 src="${window.escapeHTML(iframeSrc)}"
                 title="${window.escapeHTML(video.title)}"
                 class="w-full h-full border-0"
+                referrerpolicy="strict-origin-when-cross-origin"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                 allowfullscreen
             ></iframe>
@@ -1069,7 +1100,7 @@ window.saveNewVideo = async function() {
     }
 
     if (!window.parseVideoSource(url)) {
-        window.showToast("Ingresa un enlace válido (https://... de YouTube, Google Drive, Vimeo, .mp4 o .m3u8).", "error");
+        window.showToast("Ingresa un enlace válido (debe comenzar con https://).", "error");
         return;
     }
 
@@ -1092,8 +1123,8 @@ window.saveNewVideo = async function() {
 
     window.showToast(
         okCloud && supabase
-            ? "¡Película/video publicado en la nube para todos los oyentes!"
-            : "¡Película/video agregado localmente al reproductor!",
+            ? "¡Película o transmisión publicada para todos los oyentes!"
+            : "Se guardó una copia local en este navegador.",
         "success"
     );
     window.closeAdminModal();
@@ -1122,6 +1153,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             window.AppRadioState.adminUser = session.user;
         }
     }
+    window.syncAdminUI();
 
     await loadPostsFromSource();
     await loadMarqueeFromSource();

@@ -37,18 +37,18 @@ export const VIDEO_CATEGORIES = [
 export const DEFAULT_VIDEOS = [
   {
     id: 'demo-cine-dios',
-    title: 'Cine Cristiano en Vivo — Señal de Prueba (.m3u8)',
+    title: 'Cine Cristiano en Vivo',
     category: 'Película',
     url: 'https://canal.mediaserver.com.co/live/cinedios.m3u8',
-    description: 'Canal de cine y películas cristianas en español (stream de prueba HLS .m3u8 mientras montan su propio servidor en enero).',
+    description: 'Disfruta películas y mensajes cristianos para edificar tu vida y la de tu familia.',
     created_at: '2026-12-26T00:00:00.000Z',
   },
   {
     id: 'demo-bethel-tv',
-    title: 'TV Cristiana en Vivo — Señal de Respaldo (.m3u8)',
+    title: 'TV Cristiana en Directo',
     category: 'TV en Vivo',
     url: 'https://alfa.betheltv.tv/srt/3_abr/playlist.m3u8',
-    description: 'Señal cristiana en español en directo (formato HLS .m3u8 de demostración).',
+    description: 'Señal televisiva cristiana con alabanza, palabra de Dios y compañía espiritual las 24 horas.',
     created_at: '2026-12-26T00:00:00.000Z',
   },
 ];

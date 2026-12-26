@@ -13,34 +13,34 @@
                 <div>
                     <h3 class="font-display font-black text-sm text-white">Panel de la Dirección</h3>
                     <div id="cloudStatusBadge" class="text-[10px] text-slate-400 flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Verificando estado...
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Verificando conexión...
                     </div>
                 </div>
             </div>
-            <button type="button" onclick="window.closeAdminModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+            <button type="button" onclick="window.closeAdminModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer" title="Cerrar">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
 
-        <!-- Formulario de Inicio de Sesión si no está autenticado -->
+        <!-- Formulario de Inicio de Sesión -->
         <form id="adminLoginForm" onsubmit="event.preventDefault(); window.authenticateAdmin();" class="p-6 space-y-4">
             <div class="bg-celestial-950/60 p-3.5 rounded-2xl border border-white/10 text-xs text-slate-300 space-y-1">
                 <p class="font-bold text-amber-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved"></i> Acceso Administrativo
+                    <i class="fa-solid fa-shield-halved"></i> Acceso Exclusivo de la Dirección
                 </p>
                 <p class="text-[11px] text-slate-400">
-                    Ingresa con tu cuenta de Supabase o utiliza la contraseña de acceso directo para redactar devocionales, publicar noticias o cambiar el cintillo.
+                    Ingresa con el correo y contraseña de la emisora para publicar devocionales, actualizar avisos o agregar películas y transmisiones en vivo.
                 </p>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Correo Electrónico (Opcional en modo local):</label>
-                <input type="email" id="adminEmailInput" placeholder="director@radiotvmanantial907.com" class="w-full px-3 py-2.5 bg-celestial-950 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <label class="block text-xs font-bold text-slate-300 mb-1">Correo Electrónico:</label>
+                <input type="email" id="adminEmailInput" required autocomplete="email" placeholder="director@radiotvmanantial907.com" class="w-full px-3 py-2.5 bg-celestial-950 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1">Contraseña:</label>
-                <input type="password" id="adminPassInput" placeholder="••••••••" class="w-full px-3 py-2.5 bg-celestial-950 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <input type="password" id="adminPassInput" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2.5 bg-celestial-950 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
             </div>
 
             <div id="adminLoginError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-2">
@@ -53,21 +53,39 @@
             </button>
         </form>
 
-        <!-- Panel de Gestión cuando está autenticado -->
-        <div id="adminControlArea" class="hidden p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Panel de Gestión con Pestañas Intuitivas -->
+        <div id="adminControlArea" class="hidden p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
             
-            <!-- Agregar Película o Video a Cartelera TV -->
-            <div class="bg-celestial-950 p-4 rounded-2xl border border-sky-500/20 space-y-3">
-                <h4 class="font-black text-xs text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-film"></i> Agregar Película o Video (TV & Cine)
-                </h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Navegación por Pestañas -->
+            <div class="grid grid-cols-3 gap-1.5 bg-celestial-950 p-1.5 rounded-2xl border border-white/10 text-[11px] font-bold">
+                <button type="button" id="admin-tab-btn-videos" onclick="window.switchAdminTab('videos')" class="admin-tab-btn py-2 px-2 rounded-xl bg-sky-600 text-white font-black transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-film"></i> <span>TV y Cine</span>
+                </button>
+                <button type="button" id="admin-tab-btn-posts" onclick="window.switchAdminTab('posts')" class="admin-tab-btn py-2 px-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-book-bible"></i> <span>Devocionales</span>
+                </button>
+                <button type="button" id="admin-tab-btn-marquee" onclick="window.switchAdminTab('marquee')" class="admin-tab-btn py-2 px-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-bullhorn"></i> <span>Aviso</span>
+                </button>
+            </div>
+
+            <!-- Pestaña 1: Agregar Película o Video -->
+            <div id="admin-tab-videos" class="admin-tab-panel bg-celestial-950 p-4 rounded-2xl border border-sky-500/20 space-y-3">
+                <div>
+                    <h4 class="font-black text-xs text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-clapperboard"></i> Agregar Película o Transmisión
+                    </h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                        Comparte películas cristianas, predicaciones o la señal de TV en vivo con tus oyentes.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Título de la Película / Video:</label>
-                        <input type="text" id="newVideoTitle" placeholder="Ej: La Pasión / Culto en Vivo" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Título:</label>
+                        <input type="text" id="newVideoTitle" placeholder="Ej: La Pasión / Culto Dominical" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Categoría:</label>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Sección:</label>
                         <select id="newVideoCategory" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-sky-400">
                             <option value="Película">Película</option>
                             <option value="TV en Vivo">TV en Vivo</option>
@@ -77,68 +95,81 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Enlace del Video (YouTube, Google Drive, Vimeo, .mp4 o .m3u8):</label>
-                    <input type="url" id="newVideoUrl" placeholder="https://www.youtube.com/watch?v=... o https://.../pelicula.mp4" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Enlace del Video o Señal:</label>
+                    <input type="url" id="newVideoUrl" placeholder="Pega aquí el enlace de YouTube, Google Drive o señal de TV" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <p class="text-[10px] text-slate-500 mt-1">
+                        Funciona pegando el enlace directo de YouTube, Google Drive, Vimeo o transmisión en vivo.
+                    </p>
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1">Descripción Breve (Opcional):</label>
-                    <input type="text" id="newVideoDesc" placeholder="Sinopsis o mensaje para los oyentes..." class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <input type="text" id="newVideoDesc" placeholder="Mensaje o resumen para la audiencia..." class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
                 </div>
                 <button type="button" onclick="window.saveNewVideo()" class="w-full bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black py-2.5 rounded-xl text-xs transition touch-manipulation cursor-pointer flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-clapperboard"></i> Publicar en Reproductor de Video
+                    <i class="fa-solid fa-tv"></i> Publicar en TV y Cine
                 </button>
             </div>
 
-            <!-- Redactar Nueva Publicación -->
-            <div class="bg-celestial-950 p-4 rounded-2xl border border-white/10 space-y-3">
-                <h4 class="font-black text-xs text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-plus-circle"></i> Nueva Publicación / Devocional
-                </h4>
+            <!-- Pestaña 2: Redactar Nueva Publicación -->
+            <div id="admin-tab-posts" class="admin-tab-panel hidden bg-celestial-950 p-4 rounded-2xl border border-white/10 space-y-3">
+                <div>
+                    <h4 class="font-black text-xs text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus-circle"></i> Nueva Publicación o Devocional
+                    </h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                        Edifica a la audiencia con una palabra del día, noticia o invitación especial.
+                    </p>
+                </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1">Título del Mensaje:</label>
                     <input type="text" id="newPostTitle" placeholder="Ej: La Paz que Sobrepasa Todo Entendimiento" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Categoría (Catálogo 3FN):</label>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Tipo de Publicación:</label>
                         <select id="newPostCategory" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
                             <option value="1">Devocional Diario</option>
-                            <option value="2">Noticia de la Radio</option>
-                            <option value="3">Evento / Convocatoria</option>
+                            <option value="2">Noticia de la Emisora</option>
+                            <option value="3">Evento o Vigilia</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Cita Bíblica / Referencia:</label>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Cita Bíblica (Opcional):</label>
                         <input type="text" id="newPostVerse" placeholder="Ej: Filipenses 4:7" class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Contenido de la Reflexión:</label>
-                    <textarea id="newPostContent" rows="4" placeholder="Escribe aquí el texto que leerán los oyentes en la web..." class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Contenido del Mensaje:</label>
+                    <textarea id="newPostContent" rows="4" placeholder="Escribe aquí la reflexión o comunicado para tus oyentes..." class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
                 </div>
                 <button type="button" onclick="window.saveNewPost()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black py-2.5 rounded-xl text-xs transition touch-manipulation cursor-pointer flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> Publicar en la Emisora
+                    <i class="fa-solid fa-paper-plane"></i> Publicar en la Emisora
                 </button>
             </div>
 
-            <!-- Modificar Aviso de Marquesina Superior -->
-            <div class="bg-celestial-950 p-4 rounded-2xl border border-white/10 space-y-2">
-                <h4 class="font-black text-xs text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-bullhorn"></i> Aviso Superior de Última Hora (Cintillo)
-                </h4>
-                <input type="text" id="adminMarqueeInput" placeholder="Aviso visible en la barra superior..." class="w-full px-3 py-2 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
-                <button type="button" onclick="window.saveMarqueeText()" class="w-full bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black py-2.5 rounded-xl text-xs transition touch-manipulation cursor-pointer flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-floppy-disk"></i> Actualizar Aviso de Cabina
+            <!-- Pestaña 3: Modificar Aviso Superior -->
+            <div id="admin-tab-marquee" class="admin-tab-panel hidden bg-celestial-950 p-4 rounded-2xl border border-white/10 space-y-3">
+                <div>
+                    <h4 class="font-black text-xs text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullhorn"></i> Aviso Superior de Cabina
+                    </h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                        Este texto aparece en la franja superior de toda la página web.
+                    </p>
+                </div>
+                <input type="text" id="adminMarqueeInput" placeholder="Escribe el lema o aviso de última hora..." class="w-full px-3 py-2.5 bg-celestial-900 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <button type="button" onclick="window.saveMarqueeText()" class="w-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black py-2.5 rounded-xl text-xs transition touch-manipulation cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Aviso Superior
                 </button>
             </div>
 
-            <!-- Exportar e Importar Respaldos -->
+            <!-- Pie del Panel -->
             <div class="flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                <button type="button" onclick="window.exportRadioData()" class="text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-download"></i> Descargar Copia (.json)
+                <button type="button" onclick="window.exportRadioData()" class="text-slate-400 hover:text-white flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-download"></i> Guardar respaldo
                 </button>
-                <button type="button" onclick="window.logoutAdmin()" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">
-                    Cerrar Sesión Director
+                <button type="button" onclick="window.logoutAdmin()" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
                 </button>
             </div>
 

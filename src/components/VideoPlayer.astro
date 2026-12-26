@@ -27,13 +27,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <div class="flex flex-wrap items-center gap-2">
                 {!standalone && (
                     <a href={`${base}/tv`} class="px-3.5 py-2 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation">
-                        <i class="fa-solid fa-up-right-from-square"></i> Abrir Link del Reproductor
+                        <i class="fa-solid fa-up-right-from-square"></i> Ver en Pantalla Dedicada
                     </a>
                 )}
                 <button type="button" onclick="window.copyVideoPlayerLink()" class="px-3.5 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation cursor-pointer">
-                    <i class="fa-solid fa-link text-amber-400"></i> Copiar Link
+                    <i class="fa-solid fa-share-nodes text-amber-400"></i> Compartir Enlace
                 </button>
-                <button type="button" onclick="window.openAdminModal()" class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation cursor-pointer">
+                <button type="button" id="adminVideoShortcutBtn" onclick="window.openAdminModal('videos')" class="hidden px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation cursor-pointer">
                     <i class="fa-solid fa-clapperboard"></i> Agregar Película / Video
                 </button>
             </div>
@@ -48,14 +48,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                         <i class="fa-solid fa-tv"></i>
                     </div>
                     <h3 class="font-display font-black text-xl text-white">
-                        Reproductor de Video Radio TV Manantial
+                        Sala de TV & Cine Manantial
                     </h3>
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Selecciona una película o transmisión de la cartelera inferior, o ingresa al <strong class="text-amber-300">Panel de la Dirección</strong> para agregar enlaces de YouTube, Google Drive, Vimeo, archivos MP4 o señal en vivo (.m3u8).
+                        Elige una película, predicación o transmisión en vivo de la cartelera para comenzar a verla aquí.
                     </p>
-                    <button type="button" onclick="window.openAdminModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl transition cursor-pointer">
-                        <i class="fa-solid fa-plus"></i> Colocar Primera Película / Video
-                    </button>
                 </div>
             </div>
 
@@ -74,7 +71,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                         Selecciona un video o película de la cartelera
                     </h3>
                     <p id="activeVideoDesc" class="text-xs text-slate-400 mt-0.5 line-clamp-2">
-                        Compatible con enlaces de YouTube, Google Drive, Vimeo, videos MP4 y transmisiones en vivo HLS (.m3u8).
+                        Disfruta transmisiones, películas cristianas y mensajes edificantes desde cualquier dispositivo.
                     </p>
                 </div>
                 <div class="shrink-0 flex items-center gap-2">
