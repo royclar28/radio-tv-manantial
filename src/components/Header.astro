@@ -1,11 +1,12 @@
 ---
 // Header.astro
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <header class="bg-celestial-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-white/10 shadow-xl">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
         
         <!-- Logotipo Emblemático SVG de Alta Fidelidad -->
-        <a href="#inicio" class="flex items-center gap-3 group">
+        <a href={`${base}/#inicio`} class="flex items-center gap-3 group">
             <div class="relative w-11 h-11 shrink-0">
                 <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md group-hover:scale-105 transition-transform duration-300">
                     <defs>
@@ -55,16 +56,22 @@
         </a>
 
         <!-- Menú de Navegación (Desktop) -->
-        <nav class="hidden md:flex items-center gap-6 text-xs font-bold tracking-wide">
-            <a href="#inicio" class="text-slate-200 hover:text-amber-400 transition">Inicio</a>
-            <a href="#programacion" class="text-slate-300 hover:text-amber-400 transition">Parrilla & Horarios</a>
-            <a href="#noticias" class="text-slate-300 hover:text-amber-400 transition">Mensajes & Blog</a>
-            <a href="#directorios" class="text-slate-300 hover:text-amber-400 transition">Dónde Escucharnos</a>
-            <a href="#contacto" class="text-slate-300 hover:text-amber-400 transition">Peticiones de Oración</a>
+        <nav class="hidden md:flex items-center gap-5 text-xs font-bold tracking-wide">
+            <a href={`${base}/#inicio`} class="text-slate-200 hover:text-amber-400 transition">Inicio</a>
+            <a href={`${base}/tv`} class="text-sky-300 hover:text-amber-400 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-tv text-[11px]"></i> TV & Películas
+            </a>
+            <a href={`${base}/#programacion`} class="text-slate-300 hover:text-amber-400 transition">Parrilla & Horarios</a>
+            <a href={`${base}/#noticias`} class="text-slate-300 hover:text-amber-400 transition">Mensajes & Blog</a>
+            <a href={`${base}/#directorios`} class="text-slate-300 hover:text-amber-400 transition">Dónde Escucharnos</a>
+            <a href={`${base}/#contacto`} class="text-slate-300 hover:text-amber-400 transition">Peticiones de Oración</a>
         </nav>
 
         <!-- Botón Rápido Reproducir (Header) -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
+            <a href={`${base}/tv`} class="md:hidden bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1.5 touch-manipulation">
+                <i class="fa-solid fa-tv"></i> TV
+            </a>
             <button type="button" onclick="window.togglePlayRadio()" id="headerPlayBtn" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg transition flex items-center gap-2 touch-manipulation cursor-pointer">
                 <i id="headerPlayIcon" class="fa-solid fa-play"></i>
                 <span id="headerPlayText">Escuchar en Vivo</span>

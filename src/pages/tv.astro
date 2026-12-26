@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopMarquee from '../components/TopMarquee.astro';
+import Header from '../components/Header.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import PrayerContact from '../components/PrayerContact.astro';
+import Footer from '../components/Footer.astro';
+import StickyPlayer from '../components/StickyPlayer.astro';
+import AdminModal from '../components/AdminModal.astro';
+---
+
+<Layout
+    title="TV & Cine en Vivo | Radio TV Manantial 90.7 FM"
+    description="Reproductor de video, películas cristianas y transmisiones en vivo de Radio TV Manantial 90.7 FM."
+>
+    <TopMarquee />
+    <Header />
+    <main class="flex-1">
+        <VideoPlayer standalone={true} />
+        <PrayerContact />
+    </main>
+    <Footer />
+    <StickyPlayer />
+    <AdminModal />
+</Layout>

@@ -1,0 +1,108 @@
+---
+// VideoPlayer.astro
+interface Props {
+  standalone?: boolean;
+}
+
+const { standalone = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<section id="tv" class={`py-14 px-4 bg-celestial-950 border-t border-white/5 relative ${standalone ? 'pt-10 sm:pt-14' : ''}`}>
+    <div class="max-w-6xl mx-auto">
+
+        <!-- Cabecera de la seccion -->
+        <div class="flex flex-wrap items-end justify-between mb-8 gap-4">
+            <div>
+                <span class="text-xs font-black uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-film"></i> Televisión & Cine Manantial
+                </span>
+                <h2 class="font-display font-black text-2xl sm:text-3xl text-white mt-1">
+                    Reproductor de TV, Películas y Mensajes en Video
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    Disfruta transmisiones en video, películas cristianas y predicaciones edificantes para toda la familia.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                {!standalone && (
+                    <a href={`${base}/tv`} class="px-3.5 py-2 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation">
+                        <i class="fa-solid fa-up-right-from-square"></i> Abrir Link del Reproductor
+                    </a>
+                )}
+                <button type="button" onclick="window.copyVideoPlayerLink()" class="px-3.5 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation cursor-pointer">
+                    <i class="fa-solid fa-link text-amber-400"></i> Copiar Link
+                </button>
+                <button type="button" onclick="window.openAdminModal()" class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 touch-manipulation cursor-pointer">
+                    <i class="fa-solid fa-clapperboard"></i> Agregar Película / Video
+                </button>
+            </div>
+        </div>
+
+        <!-- Escenario Principal del Reproductor 16:9 -->
+        <div class="bg-celestial-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl glow-cyan mb-8">
+            <div id="videoPlayerStage" class="relative w-full aspect-video bg-black flex items-center justify-center">
+                <!-- Se actualiza dinámicamente desde radioEngine.js -->
+                <div class="text-center px-6 py-10 max-w-lg space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-tv"></i>
+                    </div>
+                    <h3 class="font-display font-black text-xl text-white">
+                        Reproductor de Video Radio TV Manantial
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Selecciona una película o transmisión de la cartelera inferior, o ingresa al <strong class="text-amber-300">Panel de la Dirección</strong> para agregar enlaces de YouTube, Google Drive, Vimeo, archivos MP4 o señal en vivo (.m3u8).
+                    </p>
+                    <button type="button" onclick="window.openAdminModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Colocar Primera Película / Video
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Información del Video Activo -->
+            <div id="activeVideoMeta" class="px-5 sm:px-7 py-4 bg-celestial-950/80 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="activeVideoBadge" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            Sala TV & Cine
+                        </span>
+                        <span id="activeVideoSourceTag" class="text-[11px] text-slate-400 font-semibold">
+                            Listo para reproducir
+                        </span>
+                    </div>
+                    <h3 id="activeVideoTitle" class="font-display font-black text-base sm:text-lg text-white truncate">
+                        Selecciona un video o película de la cartelera
+                    </h3>
+                    <p id="activeVideoDesc" class="text-xs text-slate-400 mt-0.5 line-clamp-2">
+                        Compatible con enlaces de YouTube, Google Drive, Vimeo, videos MP4 y transmisiones en vivo HLS (.m3u8).
+                    </p>
+                </div>
+                <div class="shrink-0 flex items-center gap-2">
+                    <button type="button" onclick="window.stopActiveVideo()" id="stopVideoBtn" class="hidden px-3.5 py-2 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded-xl text-xs font-bold transition cursor-pointer">
+                        <i class="fa-solid fa-stop mr-1"></i> Detener
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros de Cartelera -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h3 class="font-display font-black text-lg text-white flex items-center gap-2">
+                <i class="fa-solid fa-photo-film text-amber-400"></i> Cartelera de Películas y Videos
+            </h3>
+            <div class="flex items-center gap-1.5 bg-celestial-900 p-1 rounded-2xl border border-white/10 text-xs font-bold overflow-x-auto">
+                <button type="button" onclick="window.filterVideos('all')" id="vid-cat-all" class="vid-cat-btn px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black transition cursor-pointer">Todos</button>
+                <button type="button" onclick="window.filterVideos('Película')" id="vid-cat-Película" class="vid-cat-btn px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">Películas</button>
+                <button type="button" onclick="window.filterVideos('TV en Vivo')" id="vid-cat-TV en Vivo" class="vid-cat-btn px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">TV en Vivo</button>
+                <button type="button" onclick="window.filterVideos('Predicación')" id="vid-cat-Predicación" class="vid-cat-btn px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">Predicaciones</button>
+                <button type="button" onclick="window.filterVideos('Documental')" id="vid-cat-Documental" class="vid-cat-btn px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">Documentales</button>
+            </div>
+        </div>
+
+        <!-- Grilla de Películas y Videos -->
+        <div id="videoCatalogGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Se llena dinámicamente con JavaScript desde AppRadioState.videos -->
+        </div>
+
+    </div>
+</section>

@@ -1,5 +1,7 @@
 ---
 // Footer.astro
+import { CABIN_PHONES } from '../lib/stationConfig.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <footer class="bg-celestial-950 text-slate-500 text-xs py-10 px-4 border-t border-white/5 pb-24">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
@@ -7,9 +9,16 @@
             <p class="font-black text-slate-300 text-sm">Radio TV Manantial 90.7 FM</p>
             <p class="text-[11px] mt-0.5">Ríos de agua viva para salvación • La Fuente de tu Esperanza</p>
         </div>
-        <div class="flex items-center gap-4 text-sm text-slate-400">
-            <a href="https://wa.me/584226690007" target="_blank" class="hover:text-amber-400 transition" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-            <a href="#inicio" class="hover:text-amber-400 transition" title="Subir"><i class="fa-solid fa-arrow-up"></i></a>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-400">
+            {CABIN_PHONES.map((phone) => (
+                <a href={`https://wa.me/${phone.raw}`} target="_blank" class="hover:text-emerald-400 transition flex items-center gap-1" title={`WhatsApp ${phone.display}`}>
+                    <i class="fa-brands fa-whatsapp text-emerald-400"></i> {phone.display}
+                </a>
+            ))}
+            <a href={`${base}/tv`} class="hover:text-sky-400 transition flex items-center gap-1 font-bold text-sky-300" title="Ir a TV & Películas">
+                <i class="fa-solid fa-tv"></i> TV & Cine
+            </a>
+            <a href="#top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;" class="hover:text-amber-400 transition p-1" title="Subir"><i class="fa-solid fa-arrow-up"></i></a>
         </div>
         <p class="text-[11px]">
             &copy; {new Date().getFullYear()} Radio TV Manantial 90.7 FM. Todos los derechos reservados.
