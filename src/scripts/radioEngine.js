@@ -419,6 +419,7 @@ window.openAdminModal = function() {
     } else {
         document.getElementById('adminLoginForm')?.classList.remove('hidden');
         document.getElementById('adminControlArea')?.classList.add('hidden');
+        document.getElementById('adminLoginError')?.classList.add('hidden');
     }
 };
 
@@ -427,11 +428,34 @@ window.closeAdminModal = function() {
     if (modal) modal.classList.add('hidden');
 };
 
+function showAdminLoginError(msg) {
+    const box = document.getElementById('adminLoginError');
+    const txt = document.getElementById('adminLoginErrorText');
+    if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+    }
+    window.showToast(msg, "error");
+}
+
 window.authenticateAdmin = async function() {
     const email = document.getElementById('adminEmailInput')?.value.trim();
     const pass = document.getElementById('adminPassInput')?.value.trim();
+    const errBox = document.getElementById('adminLoginError');
+    const loginBtn = document.getElementById('adminLoginBtn');
+
+    if (errBox) errBox.classList.add('hidden');
+
+    if (!pass) {
+        showAdminLoginError("Ingresa tu contraseña.");
+        return;
+    }
 
     if (supabase && email) {
+        if (loginBtn) {
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Verificando...";
+        }
         try {
             const { data, error } = await supabase.auth.signInWithPassword({
                 email,
@@ -448,8 +472,17 @@ window.authenticateAdmin = async function() {
             return;
         } catch (err) {
             console.error("Supabase login error:", err);
-            window.showToast(err.message || "Credenciales incorrectas en Supabase", "error");
+            const rawMsg = err?.message || "";
+            const friendlyMsg = /invalid login credentials/i.test(rawMsg)
+                ? "Correo o contraseña incorrectos. Verifica tus credenciales."
+                : (rawMsg || "Credenciales incorrectas en Supabase");
+            showAdminLoginError(friendlyMsg);
             return;
+        } finally {
+            if (loginBtn) {
+                loginBtn.disabled = false;
+                loginBtn.textContent = "Ingresar al Panel";
+            }
         }
     }
 
@@ -461,7 +494,7 @@ window.authenticateAdmin = async function() {
         window.renderVideoCatalog();
         window.showToast("Acceso de Director concedido (Modo Local)", "success");
     } else {
-        window.showToast("Contraseña o correo incorrectos.", "error");
+        showAdminLoginError("Contraseña o correo incorrectos.");
     }
 };
 
